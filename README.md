@@ -2,7 +2,7 @@
 
 ITPE 130 final project. Staff at the barangay front desk use this to record and process document requests (clearance, certificate of residency, etc.). Residents can check their request status with a reference number.
 
-**Stack:** Express 5 + TypeScript + Prisma + MySQL + Zod (server), React + TSX + Vite + React Router + Axios + Tailwind (client).
+**Stack:** Express 5 + TypeScript + Prisma + MySQL + Zod (server), React + TSX + Vite + React Router + Fetch API + Tailwind (client).
 
 ## Folders
 - `server/` - REST API (routes -> controllers -> services)

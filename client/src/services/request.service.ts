@@ -10,19 +10,14 @@ import type {
 } from "../types";
 
 export const requestService = {
-  list: (params: ListParams) =>
-    api.get<ListResponse<DocumentRequest>>("/requests", { params }).then((r) => r.data),
-  get: (id: number) => api.get<DocumentRequest>(`/requests/${id}`).then((r) => r.data),
-  create: (input: RequestInput) =>
-    api.post<DocumentRequest>("/requests", input).then((r) => r.data),
-  update: (id: number, input: RequestInput) =>
-    api.put<DocumentRequest>(`/requests/${id}`, input).then((r) => r.data),
+  list: (params: ListParams) => api.get<ListResponse<DocumentRequest>>("/requests", params),
+  get: (id: number) => api.get<DocumentRequest>(`/requests/${id}`),
+  create: (input: RequestInput) => api.post<DocumentRequest>("/requests", input),
+  update: (id: number, input: RequestInput) => api.put<DocumentRequest>(`/requests/${id}`, input),
   changeStatus: (id: number, input: StatusInput) =>
-    api.patch<DocumentRequest>(`/requests/${id}/status`, input).then((r) => r.data),
+    api.patch<DocumentRequest>(`/requests/${id}/status`, input),
   remove: (id: number) => api.delete(`/requests/${id}`),
   track: (referenceNumber: string) =>
-    api
-      .get<TrackResult>(`/requests/track/${encodeURIComponent(referenceNumber)}`)
-      .then((r) => r.data),
-  dashboard: () => api.get<DashboardCounts>("/dashboard").then((r) => r.data),
+    api.get<TrackResult>(`/requests/track/${encodeURIComponent(referenceNumber)}`),
+  dashboard: () => api.get<DashboardCounts>("/dashboard"),
 };
