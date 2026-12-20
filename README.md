@@ -49,7 +49,7 @@ PENDING -> REJECTED (reason required)
 
 ## Work split
 - **Member A (Ejay):** server setup, schema, seed, residents and document types API, client layout, API service, shared components, resident and document type pages, README, ERD.
-- **Member B:** requests API, status flow, tracking, dashboard, request/tracking/dashboard/not-found pages, API docs, Postman.
+- **Member B (Nash):** requests API, status flow, tracking, dashboard, request/tracking/dashboard/not-found pages, API docs, Postman.
 
 ## Future work
 - Staff login and roles
