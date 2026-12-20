@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum RequestStatus {
+  PENDING
+  PROCESSING
+  READY_FOR_PICKUP
+  REJECTED
+  RELEASED
+}
+
+model Resident {
+  id            Int               @id @default(autoincrement())
+  firstName     String
+  lastName      String
+  birthDate     DateTime
+  address       String
+  contactNumber String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  requests      DocumentRequest[]
+}
+
+model DocumentType {
+  id          Int               @id @default(autoincrement())
+  name        String   @unique
+  description String            @db.Text
+  fee         Decimal           @db.Decimal(10, 2)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  requests    DocumentRequest[]
+}
+
+model DocumentRequest {
+  id               Int           @id @default(autoincrement())
+  referenceNumber  String        @unique
+  residentId       Int
+  documentTypeId   Int
+  purpose          String
+  status           RequestStatus @default(PENDING)
+  rejectionReason  String?       @db.Text
+  releasedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  resident     Resident     @relation(fields: [residentId], references: [id], onDelete: Restrict)
+  documentType DocumentType @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+
+  @@index([residentId])
+  @@index([documentTypeId])
+  @@index([status])
+}
