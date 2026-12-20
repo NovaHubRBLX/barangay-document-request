@@ -15,14 +15,15 @@ export default function SearchBar({ placeholder, onSearch }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="filters">
       <input
-        className="w-64 rounded border border-slate-300 bg-white px-3 py-1.5 text-sm"
+        type="search"
+        aria-label={placeholder}
         placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="rounded bg-slate-700 px-3 py-1.5 text-sm text-white" type="submit">
+      <button className="btn" type="submit">
         Search
       </button>
     </form>

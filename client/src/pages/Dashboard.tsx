@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Alert from "../components/Alert";
 import Loading from "../components/Loading";
+import PageHeader from "../components/PageHeader";
 import StatusBadge from "../components/StatusBadge";
 import { getErrorMessage } from "../services/api";
 import { requestService } from "../services/request.service";
 import { ALL_STATUSES } from "../types";
-import type { DashboardCounts } from "../types";
+import type { DashboardCounts, DocumentRequest } from "../types";
+import { formatDate, statusLabel } from "../utils/format";
 
 export default function Dashboard() {
   const [counts, setCounts] = useState<DashboardCounts | null>(null);
+  const [latest, setLatest] = useState<DocumentRequest[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -17,33 +20,82 @@ export default function Dashboard() {
       .dashboard()
       .then(setCounts)
       .catch((err) => setError(getErrorMessage(err)));
+
+    // the 5 newest requests for the table below the cards
+    requestService
+      .list({ page: 1, limit: 5 })
+      .then((res) => setLatest(res.data))
+      .catch((err) => setError(getErrorMessage(err)));
   }, []);
 
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold">Dashboard</h2>
+    <>
+      <PageHeader title="Dashboard">
+        <Link to="/requests/new" className="btn primary">
+          New request
+        </Link>
+      </PageHeader>
+
       {error && <Alert message={error} />}
       {!counts && !error && <Loading />}
+
       {counts && (
-        <>
-          <div className="mb-6 rounded bg-white p-4 shadow">
-            <p className="text-sm text-slate-500">Total requests</p>
-            <p className="text-3xl font-bold">{counts.total}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-            {ALL_STATUSES.map((status) => (
-              <Link
-                key={status}
-                to={`/requests?status=${status}`}
-                className="rounded bg-white p-4 shadow hover:bg-slate-50"
-              >
-                <StatusBadge status={status} />
-                <p className="mt-2 text-2xl font-bold">{counts[status]}</p>
-              </Link>
-            ))}
-          </div>
-        </>
+        <div className="cards">
+          <Link to="/requests" className="card">
+            <b>{counts.total}</b>
+            <span>Total requests</span>
+          </Link>
+          {ALL_STATUSES.map((status) => (
+            <Link
+              key={status}
+              to={`/requests?status=${status}`}
+              className={`card ${status.toLowerCase()}`}
+            >
+              <b>{counts[status]}</b>
+              <span>{statusLabel(status)}</span>
+            </Link>
+          ))}
+        </div>
       )}
-    </div>
+
+      <h2>Latest requests</h2>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Resident</th>
+              <th>Document</th>
+              <th>Status</th>
+              <th>Requested</th>
+            </tr>
+          </thead>
+          <tbody>
+            {latest.length === 0 && (
+              <tr>
+                <td colSpan={5}>No requests yet.</td>
+              </tr>
+            )}
+            {latest.map((r) => (
+              <tr key={r.id}>
+                <td data-label="Reference">
+                  <Link to={`/requests/${r.id}`} className="link">
+                    {r.referenceNumber}
+                  </Link>
+                </td>
+                <td data-label="Resident">
+                  {r.resident.firstName} {r.resident.lastName}
+                </td>
+                <td data-label="Document">{r.documentType.name}</td>
+                <td data-label="Status">
+                  <StatusBadge status={r.status} />
+                </td>
+                <td data-label="Requested">{formatDate(r.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Alert from "../components/Alert";
 import ConfirmDialog from "../components/ConfirmDialog";
-import FormField, { inputClass } from "../components/FormField";
+import FormField from "../components/FormField";
 import Loading from "../components/Loading";
 import Modal from "../components/Modal";
+import PageHeader from "../components/PageHeader";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import { getErrorMessage } from "../services/api";
@@ -100,21 +101,19 @@ export default function DocumentTypes() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Document Types</h2>
-        <div className="flex gap-2">
-          <SearchBar
-            placeholder="Search name or description"
-            onSearch={(text) => {
-              setSearch(text);
-              setPage(1);
-            }}
-          />
-          <button className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white" onClick={openAdd}>
-            Add Document Type
-          </button>
-        </div>
-      </div>
+      <PageHeader title="Document types">
+        <button className="btn primary" onClick={openAdd}>
+          Add document type
+        </button>
+      </PageHeader>
+
+      <SearchBar
+        placeholder="Search name or description"
+        onSearch={(text) => {
+          setSearch(text);
+          setPage(1);
+        }}
+      />
 
       {success && <Alert type="success" message={success} />}
       {error && <Alert message={error} />}
@@ -122,34 +121,32 @@ export default function DocumentTypes() {
       {loading && !result ? (
         <Loading />
       ) : (
-        <div className="overflow-x-auto rounded bg-white shadow">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Description</th>
-                <th className="px-3 py-2">Fee</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Fee</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {result?.data.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-3 py-6 text-center text-slate-500">
-                    No document types found.
-                  </td>
+                  <td colSpan={4}>No document types found.</td>
                 </tr>
               )}
               {result?.data.map((d) => (
-                <tr key={d.id} className="border-t">
-                  <td className="px-3 py-2 font-medium">{d.name}</td>
-                  <td className="px-3 py-2">{d.description}</td>
-                  <td className="px-3 py-2">{formatFee(d.fee)}</td>
-                  <td className="px-3 py-2 text-right">
-                    <button className="mr-3 text-blue-700" onClick={() => openEdit(d)}>
+                <tr key={d.id}>
+                  <td data-label="Name">{d.name}</td>
+                  <td data-label="Description">{d.description}</td>
+                  <td data-label="Fee">{formatFee(d.fee)}</td>
+                  <td data-label="Actions" className="row-actions">
+                    <button className="link" onClick={() => openEdit(d)}>
                       Edit
                     </button>
-                    <button className="text-red-600" onClick={() => setToDelete(d)}>
+                    <button className="link danger" onClick={() => setToDelete(d)}>
                       Delete
                     </button>
                   </td>
@@ -171,25 +168,25 @@ export default function DocumentTypes() {
 
       {showForm && (
         <Modal
-          title={editing ? "Edit Document Type" : "Add Document Type"}
+          title={editing ? "Edit document type" : "Add document type"}
           onClose={() => setShowForm(false)}
         >
           {formError && <Alert message={formError} />}
-          <form onSubmit={handleSubmit}>
+          <form className="form" onSubmit={handleSubmit}>
             <FormField label="Name">
-              <input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </FormField>
             <FormField label="Description">
-              <textarea className={inputClass} rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </FormField>
             <FormField label="Fee (PHP)">
-              <input type="number" min="0" step="0.01" className={inputClass} value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} />
+              <input type="number" min="0" step="0.01" value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} />
             </FormField>
-            <div className="flex justify-end gap-2">
-              <button type="button" className="rounded border px-3 py-1.5 text-sm" onClick={() => setShowForm(false)}>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => setShowForm(false)}>
                 Cancel
               </button>
-              <button type="submit" className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white">
+              <button type="submit" className="btn primary">
                 Save
               </button>
             </div>
@@ -199,7 +196,7 @@ export default function DocumentTypes() {
 
       {toDelete && (
         <ConfirmDialog
-          title="Delete Document Type"
+          title="Delete document type"
           message={`Delete "${toDelete.name}"?`}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Alert from "../components/Alert";
 import Loading from "../components/Loading";
+import PageHeader from "../components/PageHeader";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import StatusBadge from "../components/StatusBadge";
@@ -39,36 +40,36 @@ export default function Requests() {
   }, [load]);
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Requests</h2>
-        <div className="flex flex-wrap gap-2">
-          <select
-            className="rounded border px-2 py-1.5 text-sm"
-            value={status}
-            onChange={(e) => {
-              setSearchParams(e.target.value ? { status: e.target.value } : {});
-              setPage(1);
-            }}
-          >
-            <option value="">All statuses</option>
-            {ALL_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {statusLabel(s)}
-              </option>
-            ))}
-          </select>
-          <SearchBar
-            placeholder="Search reference, name, purpose"
-            onSearch={(text) => {
-              setSearch(text);
-              setPage(1);
-            }}
-          />
-          <Link to="/requests/new" className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white">
-            New Request
-          </Link>
-        </div>
+    <>
+      <PageHeader title="Requests">
+        <Link to="/requests/new" className="btn primary">
+          New request
+        </Link>
+      </PageHeader>
+
+      <div className="filters">
+        <SearchBar
+          placeholder="Search reference, name, purpose"
+          onSearch={(text) => {
+            setSearch(text);
+            setPage(1);
+          }}
+        />
+        <select
+          aria-label="Filter by status"
+          value={status}
+          onChange={(e) => {
+            setSearchParams(e.target.value ? { status: e.target.value } : {});
+            setPage(1);
+          }}
+        >
+          <option value="">All statuses</option>
+          {ALL_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {statusLabel(s)}
+            </option>
+          ))}
+        </select>
       </div>
 
       {error && <Alert message={error} />}
@@ -76,39 +77,37 @@ export default function Requests() {
       {loading && !result ? (
         <Loading />
       ) : (
-        <div className="overflow-x-auto rounded bg-white shadow">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th className="px-3 py-2">Reference</th>
-                <th className="px-3 py-2">Resident</th>
-                <th className="px-3 py-2">Document</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Requested</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th>Reference</th>
+                <th>Resident</th>
+                <th>Document</th>
+                <th>Status</th>
+                <th>Requested</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {result?.data.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-slate-500">
-                    No requests found.
-                  </td>
+                  <td colSpan={6}>No requests found.</td>
                 </tr>
               )}
               {result?.data.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2 font-mono">{r.referenceNumber}</td>
-                  <td className="px-3 py-2">
+                <tr key={r.id}>
+                  <td data-label="Reference">{r.referenceNumber}</td>
+                  <td data-label="Resident">
                     {r.resident.firstName} {r.resident.lastName}
                   </td>
-                  <td className="px-3 py-2">{r.documentType.name}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Document">{r.documentType.name}</td>
+                  <td data-label="Status">
                     <StatusBadge status={r.status} />
                   </td>
-                  <td className="px-3 py-2">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-2 text-right">
-                    <Link to={`/requests/${r.id}`} className="text-blue-700">
+                  <td data-label="Requested">{formatDate(r.createdAt)}</td>
+                  <td data-label="Actions" className="row-actions">
+                    <Link to={`/requests/${r.id}`} className="link">
                       View
                     </Link>
                   </td>
@@ -127,6 +126,6 @@ export default function Requests() {
           onChange={setPage}
         />
       )}
-    </div>
+    </>
   );
 }

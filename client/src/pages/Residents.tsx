@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Alert from "../components/Alert";
 import ConfirmDialog from "../components/ConfirmDialog";
-import FormField, { inputClass } from "../components/FormField";
+import FormField from "../components/FormField";
 import Loading from "../components/Loading";
 import Modal from "../components/Modal";
+import PageHeader from "../components/PageHeader";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import { getErrorMessage } from "../services/api";
@@ -110,21 +111,19 @@ export default function Residents() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Residents</h2>
-        <div className="flex gap-2">
-          <SearchBar
-            placeholder="Search name, address, contact"
-            onSearch={(text) => {
-              setSearch(text);
-              setPage(1);
-            }}
-          />
-          <button className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white" onClick={openAdd}>
-            Add Resident
-          </button>
-        </div>
-      </div>
+      <PageHeader title="Residents">
+        <button className="btn primary" onClick={openAdd}>
+          Add resident
+        </button>
+      </PageHeader>
+
+      <SearchBar
+        placeholder="Search name, address, contact"
+        onSearch={(text) => {
+          setSearch(text);
+          setPage(1);
+        }}
+      />
 
       {success && <Alert type="success" message={success} />}
       {error && <Alert message={error} />}
@@ -132,38 +131,36 @@ export default function Residents() {
       {loading && !result ? (
         <Loading />
       ) : (
-        <div className="overflow-x-auto rounded bg-white shadow">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Birth Date</th>
-                <th className="px-3 py-2">Address</th>
-                <th className="px-3 py-2">Contact</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th>Name</th>
+                <th>Birth date</th>
+                <th>Address</th>
+                <th>Contact</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {result?.data.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
-                    No residents found.
-                  </td>
+                  <td colSpan={5}>No residents found.</td>
                 </tr>
               )}
               {result?.data.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2">
+                <tr key={r.id}>
+                  <td data-label="Name">
                     {r.firstName} {r.lastName}
                   </td>
-                  <td className="px-3 py-2">{formatDate(r.birthDate)}</td>
-                  <td className="px-3 py-2">{r.address}</td>
-                  <td className="px-3 py-2">{r.contactNumber}</td>
-                  <td className="px-3 py-2 text-right">
-                    <button className="mr-3 text-blue-700" onClick={() => openEdit(r)}>
+                  <td data-label="Birth date">{formatDate(r.birthDate)}</td>
+                  <td data-label="Address">{r.address}</td>
+                  <td data-label="Contact">{r.contactNumber}</td>
+                  <td data-label="Actions" className="row-actions">
+                    <button className="link" onClick={() => openEdit(r)}>
                       Edit
                     </button>
-                    <button className="text-red-600" onClick={() => setToDelete(r)}>
+                    <button className="link danger" onClick={() => setToDelete(r)}>
                       Delete
                     </button>
                   </td>
@@ -184,29 +181,29 @@ export default function Residents() {
       )}
 
       {showForm && (
-        <Modal title={editing ? "Edit Resident" : "Add Resident"} onClose={() => setShowForm(false)}>
+        <Modal title={editing ? "Edit resident" : "Add resident"} onClose={() => setShowForm(false)}>
           {formError && <Alert message={formError} />}
-          <form onSubmit={handleSubmit}>
+          <form className="form" onSubmit={handleSubmit}>
             <FormField label="First name">
-              <input className={inputClass} value={form.firstName} onChange={(e) => setField("firstName", e.target.value)} />
+              <input value={form.firstName} onChange={(e) => setField("firstName", e.target.value)} />
             </FormField>
             <FormField label="Last name">
-              <input className={inputClass} value={form.lastName} onChange={(e) => setField("lastName", e.target.value)} />
+              <input value={form.lastName} onChange={(e) => setField("lastName", e.target.value)} />
             </FormField>
             <FormField label="Birth date">
-              <input type="date" className={inputClass} value={form.birthDate} onChange={(e) => setField("birthDate", e.target.value)} />
+              <input type="date" value={form.birthDate} onChange={(e) => setField("birthDate", e.target.value)} />
             </FormField>
             <FormField label="Address">
-              <input className={inputClass} value={form.address} onChange={(e) => setField("address", e.target.value)} />
+              <input value={form.address} onChange={(e) => setField("address", e.target.value)} />
             </FormField>
             <FormField label="Contact number">
-              <input className={inputClass} value={form.contactNumber} onChange={(e) => setField("contactNumber", e.target.value)} />
+              <input value={form.contactNumber} onChange={(e) => setField("contactNumber", e.target.value)} />
             </FormField>
-            <div className="flex justify-end gap-2">
-              <button type="button" className="rounded border px-3 py-1.5 text-sm" onClick={() => setShowForm(false)}>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => setShowForm(false)}>
                 Cancel
               </button>
-              <button type="submit" className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white">
+              <button type="submit" className="btn primary">
                 Save
               </button>
             </div>
@@ -216,7 +213,7 @@ export default function Residents() {
 
       {toDelete && (
         <ConfirmDialog
-          title="Delete Resident"
+          title="Delete resident"
           message={`Delete ${toDelete.firstName} ${toDelete.lastName}?`}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}

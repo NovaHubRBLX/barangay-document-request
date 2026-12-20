@@ -2,18 +2,17 @@ import type { ReactNode } from "react";
 
 interface Props {
   label: string;
+  error?: string;
   children: ReactNode;
 }
 
-// A label on top of an input. Use together with the `inputClass` style.
-export default function FormField({ label, children }: Props) {
+// A label with its input inside. Shows the error under the input when there is one.
+export default function FormField({ label, error, children }: Props) {
   return (
-    <label className="mb-3 block text-sm">
-      <span className="mb-1 block font-medium">{label}</span>
+    <label className={error ? "field invalid" : "field"}>
+      <span>{label}</span>
       {children}
+      {error && <small>{error}</small>}
     </label>
   );
 }
-
-export const inputClass =
-  "w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm";

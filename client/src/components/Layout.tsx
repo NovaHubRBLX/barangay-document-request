@@ -2,37 +2,30 @@ import { NavLink, Outlet } from "react-router-dom";
 
 const links = [
   { to: "/", label: "Dashboard", end: true },
-  { to: "/requests", label: "Requests", end: false },
-  { to: "/residents", label: "Residents", end: false },
-  { to: "/document-types", label: "Document Types", end: false },
-  { to: "/track", label: "Track Request", end: false },
+  { to: "/requests", label: "Requests" },
+  { to: "/residents", label: "Residents" },
+  { to: "/document-types", label: "Document Types" },
+  { to: "/track", label: "Track Request" },
 ];
 
+// Green sidebar on the left, the current page on the right.
 export default function Layout() {
   return (
-    <div className="min-h-screen">
-      <header className="bg-blue-800 text-white shadow">
-        <div className="mx-auto max-w-6xl px-4 py-3">
-          <h1 className="text-lg font-bold">Barangay Document Request System</h1>
-          <nav className="mt-2 flex flex-wrap gap-1">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  `rounded px-3 py-1 text-sm ${
-                    isActive ? "bg-white text-blue-800" : "hover:bg-blue-700"
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
+    <div className="shell">
+      <header className="sidebar">
+        <div className="brand">
+          <span className="seal">BR</span>
+          <strong>Barangay Document Request System</strong>
         </div>
+        <nav>
+          {links.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.end}>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main>
         <Outlet />
       </main>
     </div>

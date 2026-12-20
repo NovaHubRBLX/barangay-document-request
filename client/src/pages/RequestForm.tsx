@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Alert from "../components/Alert";
-import FormField, { inputClass } from "../components/FormField";
+import FormField from "../components/FormField";
 import Loading from "../components/Loading";
+import PageHeader from "../components/PageHeader";
 import { getErrorMessage } from "../services/api";
 import { documentTypeService } from "../services/documentType.service";
 import { requestService } from "../services/request.service";
@@ -68,12 +69,12 @@ export default function RequestForm() {
   if (loading) return <Loading />;
 
   return (
-    <div className="max-w-xl">
-      <h2 className="mb-4 text-xl font-semibold">{editId ? "Edit Request" : "New Request"}</h2>
+    <>
+      <PageHeader title={editId ? "Edit request" : "New request"} />
       {error && <Alert message={error} />}
-      <form onSubmit={handleSubmit} className="rounded bg-white p-4 shadow">
+      <form onSubmit={handleSubmit} className="form panel">
         <FormField label="Resident">
-          <select className={inputClass} value={residentId} onChange={(e) => setResidentId(e.target.value)}>
+          <select value={residentId} onChange={(e) => setResidentId(e.target.value)}>
             <option value="">Select a resident</option>
             {residents.map((r) => (
               <option key={r.id} value={r.id}>
@@ -83,7 +84,7 @@ export default function RequestForm() {
           </select>
         </FormField>
         <FormField label="Document type">
-          <select className={inputClass} value={documentTypeId} onChange={(e) => setDocumentTypeId(e.target.value)}>
+          <select value={documentTypeId} onChange={(e) => setDocumentTypeId(e.target.value)}>
             <option value="">Select a document type</option>
             {documentTypes.map((d) => (
               <option key={d.id} value={d.id}>
@@ -93,17 +94,17 @@ export default function RequestForm() {
           </select>
         </FormField>
         <FormField label="Purpose">
-          <textarea className={inputClass} rows={3} value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+          <textarea rows={3} value={purpose} onChange={(e) => setPurpose(e.target.value)} />
         </FormField>
-        <div className="flex justify-end gap-2">
-          <Link to={editId ? `/requests/${editId}` : "/requests"} className="rounded border px-3 py-1.5 text-sm">
+        <div className="actions">
+          <Link to={editId ? `/requests/${editId}` : "/requests"} className="btn">
             Cancel
           </Link>
-          <button type="submit" className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white">
+          <button type="submit" className="btn primary">
             Save
           </button>
         </div>
       </form>
-    </div>
+    </>
   );
 }

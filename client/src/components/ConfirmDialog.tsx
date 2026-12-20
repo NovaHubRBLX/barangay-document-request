@@ -1,5 +1,3 @@
-import Modal from "./Modal";
-
 interface Props {
   title: string;
   message: string;
@@ -7,18 +5,22 @@ interface Props {
   onCancel: () => void;
 }
 
+// Asks "are you sure?" before deleting something.
 export default function ConfirmDialog({ title, message, onConfirm, onCancel }: Props) {
   return (
-    <Modal title={title} onClose={onCancel}>
-      <p className="mb-4 text-sm">{message}</p>
-      <div className="flex justify-end gap-2">
-        <button className="rounded border px-3 py-1.5 text-sm" onClick={onCancel}>
-          Cancel
-        </button>
-        <button className="rounded bg-red-600 px-3 py-1.5 text-sm text-white" onClick={onConfirm}>
-          Delete
-        </button>
+    <div className="overlay">
+      <div className="dialog" role="alertdialog" aria-label={title}>
+        <h2>{title}</h2>
+        <p>{message}</p>
+        <div className="actions">
+          <button className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="btn danger" onClick={onConfirm}>
+            Delete
+          </button>
+        </div>
       </div>
-    </Modal>
+    </div>
   );
 }

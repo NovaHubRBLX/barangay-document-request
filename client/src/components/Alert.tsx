@@ -1,12 +1,13 @@
 interface Props {
-  type?: "error" | "success";
+  type?: "success" | "error";
   message: string;
 }
 
+// Red box for errors, green box for success messages.
 export default function Alert({ type = "error", message }: Props) {
-  const style =
-    type === "error"
-      ? "border-red-300 bg-red-50 text-red-700"
-      : "border-green-300 bg-green-50 text-green-700";
-  return <div className={`mb-4 rounded border px-3 py-2 text-sm ${style}`}>{message}</div>;
+  return (
+    <div className={type === "success" ? "alert success" : "alert"} role={type === "error" ? "alert" : "status"}>
+      {message}
+    </div>
+  );
 }
