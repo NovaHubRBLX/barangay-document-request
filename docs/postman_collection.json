@@ -1,0 +1,37 @@
+{
+  "info": { "name": "Barangay Document Request System", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "id", "value": "1" },
+    { "key": "reference", "value": "BRGY-2026-00001" }
+  ],
+  "item": [
+    { "name": "Residents", "item": [
+      { "name": "List residents", "request": { "method": "GET", "url": "{{baseUrl}}/residents?page=1&limit=10&search=" } },
+      { "name": "Get resident", "request": { "method": "GET", "url": "{{baseUrl}}/residents/{{id}}" } },
+      { "name": "Create resident", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/residents", "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Juan\",\n  \"lastName\": \"Dela Cruz\",\n  \"birthDate\": \"1995-05-20\",\n  \"address\": \"Purok 1, Barangay Sample\",\n  \"contactNumber\": \"09171234567\"\n}" } } },
+      { "name": "Update resident", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/residents/{{id}}", "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Juan\",\n  \"lastName\": \"Dela Cruz\",\n  \"birthDate\": \"1995-05-20\",\n  \"address\": \"Purok 2, Barangay Sample\",\n  \"contactNumber\": \"09171234567\"\n}" } } },
+      { "name": "Delete resident", "request": { "method": "DELETE", "url": "{{baseUrl}}/residents/{{id}}" } }
+    ] },
+    { "name": "Document Types", "item": [
+      { "name": "List document types", "request": { "method": "GET", "url": "{{baseUrl}}/document-types?page=1&limit=10" } },
+      { "name": "Get document type", "request": { "method": "GET", "url": "{{baseUrl}}/document-types/{{id}}" } },
+      { "name": "Create document type", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/document-types", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Business Permit\",\n  \"description\": \"Permit to operate a small business\",\n  \"fee\": 150\n}" } } },
+      { "name": "Update document type", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/document-types/{{id}}", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Business Permit\",\n  \"description\": \"Permit to operate a small business\",\n  \"fee\": 200\n}" } } },
+      { "name": "Delete document type", "request": { "method": "DELETE", "url": "{{baseUrl}}/document-types/{{id}}" } }
+    ] },
+    { "name": "Requests", "item": [
+      { "name": "List requests", "request": { "method": "GET", "url": "{{baseUrl}}/requests?status=PENDING&page=1&limit=10" } },
+      { "name": "Get request", "request": { "method": "GET", "url": "{{baseUrl}}/requests/{{id}}" } },
+      { "name": "Create request", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/requests", "body": { "mode": "raw", "raw": "{\n  \"residentId\": 1,\n  \"documentTypeId\": 1,\n  \"purpose\": \"Job application\"\n}" } } },
+      { "name": "Update request (PENDING only)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/requests/{{id}}", "body": { "mode": "raw", "raw": "{\n  \"residentId\": 1,\n  \"documentTypeId\": 1,\n  \"purpose\": \"School requirement\"\n}" } } },
+      { "name": "Change status - processing", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/requests/{{id}}/status", "body": { "mode": "raw", "raw": "{\n  \"status\": \"PROCESSING\"\n}" } } },
+      { "name": "Change status - reject", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/requests/{{id}}/status", "body": { "mode": "raw", "raw": "{\n  \"status\": \"REJECTED\",\n  \"rejectionReason\": \"Incomplete requirements\"\n}" } } },
+      { "name": "Delete request", "request": { "method": "DELETE", "url": "{{baseUrl}}/requests/{{id}}" } },
+      { "name": "Track by reference number", "request": { "method": "GET", "url": "{{baseUrl}}/requests/track/{{reference}}" } }
+    ] },
+    { "name": "Dashboard", "item": [
+      { "name": "Dashboard counts", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } }
+    ] }
+  ]
+}
