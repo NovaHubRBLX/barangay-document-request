@@ -5,6 +5,8 @@ import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 import residentRoutes from "./routes/resident.routes";
 import documentTypeRoutes from "./routes/documentType.routes";
+import requestRoutes from "./routes/request.routes";
+import dashboardRoutes from "./routes/dashboard.routes";
 
 export const app = express();
 
@@ -17,7 +19,8 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/residents", residentRoutes);
 app.use("/api/document-types", documentTypeRoutes);
-// Request routes will be added in the next phase.
+app.use("/api/requests", requestRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
